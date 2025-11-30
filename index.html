@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cosmic Todo App</title>
+
+<style>
+  /* --- Cosmic Background --- */
+  body {
+    margin: 0;
+    padding: 30px;
+    font-family: Arial, sans-serif;
+    color: #fff;
+    overflow-x: hidden;
+    background: radial-gradient(circle at top, #1a0033, #000 70%);
+    position: relative;
+  }
+
+  /* Floating star particles */
+  .star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: white;
+    border-radius: 50%;
+    opacity: 0.8;
+    animation: float 6s linear infinite;
+  }
+
+  @keyframes float {
+    from { transform: translateY(0px); }
+    to { transform: translateY(-800px); opacity: 0; }
+  }
+
+  /* --- Header Glow --- */
+  h1 {
+    text-align: center;
+    font-size: 38px;
+    margin-bottom: 20px;
+    color: #ff00ff;
+    text-shadow: 0 0 18px #ff00ff, 0 0 30px #6e00ff;
+  }
+
+  /* Input Area */
+  .input-box {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  input {
+    padding: 12px 18px;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+    width: 260px;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-size: 16px;
+    box-shadow: 0 0 15px #ff00ff55;
+    transition: 0.3s;
+  }
+
+  input:focus {
+    box-shadow: 0 0 25px #ff00ffaa;
+  }
+
+  /* --- Buttons --- */
+  button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #ff00ff, #7800ff);
+    color: #fff;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 0 20px #ff00ffaa;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 30px #ff00ff;
+  }
+
+  /* --- Task List --- */
+  #taskList {
+    margin-top: 25px;
+    width: 380px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .task {
+    background: rgba(255,255,255,0.08);
+    padding: 14px 18px;
+    margin: 10px 0;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 0 20px #6e00ff55;
+    animation: fadeIn 0.5s ease;
+    transition: 0.3s;
+    backdrop-filter: blur(6px);
+  }
+
+  .task:hover {
+    box-shadow: 0 0 30px #6e00ffaa;
+    transform: scale(1.03);
+  }
+
+  .done {
+    text-decoration: line-through;
+    color: #00ffea;
+    opacity: 0.7;
+    text-shadow: 0 0 12px #00ffee;
+  }
+
+  .delete-btn {
+    width: 22px;
+    height: 22px;
+    background: none;
+    border: 2px solid #ff0055;
+    border-radius: 50%;
+    color: #ff0055;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    font-size: 12px;
+    transition: 0.3s;
+  }
+
+  .delete-btn:hover {
+    background: #ff0055;
+    color: #fff;
+    box-shadow: 0 0 12px #ff0055;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+
+<body>
+
+<h1>galaxyer todo</h1>
+
+<div class="input-box">
+  <input id="taskInput" type="text" placeholder="Write a cosmic task..." />
+  <button id="addBtn">Add</button>
+</div>
+
+<div id="taskList"></div>
+
+<script>
+/* --- Floating Stars Generator --- */
+for (let i = 0; i < 70; i++) {
+  let star = document.createElement("div");
+  star.className = "star";
+  let size = Math.random() * 3 + 1;
+  star.style.width = size + "px";
+  star.style.height = size + "px";
+  star.style.left = Math.random() * window.innerWidth + "px";
+  star.style.top = Math.random() * window.innerHeight + "px";
+  star.style.animationDuration = (Math.random() * 5 + 4) + "s";
+  document.body.appendChild(star);
+}
+
+/* --- Task Logic --- */
+let tasks = [];
+
+function addTask(text) {
+  tasks.push({text, done:false});
+  save();
+  render();
+}
+
+function toggleTask(index) {
+  tasks[index].done = !tasks[index].done;
+  save();
+  render();
+}
+
+function deleteTask(index) {
+  tasks.splice(index, 1);
+  save();
+  render();
+}
+
+function save() {
+  localStorage.setItem("cosmic_tasks", JSON.stringify(tasks));
+}
+
+function load() {
+  let saved = localStorage.getItem("cosmic_tasks");
+  if (saved) tasks = JSON.parse(saved);
+}
+
+function render() {
+  const list = document.getElementById("taskList");
+  list.innerHTML = "";
+
+  tasks.forEach((task, index) => {
+    let div = document.createElement("div");
+    div.className = "task";
+    if (task.done) div.classList.add("done");
+
+    div.addEventListener("click", () => toggleTask(index));
+
+    div.innerHTML = `
+      <span>${task.text}</span>
+      <div class="delete-btn" onclick="event.stopPropagation(); deleteTask(${index})">✖</div>
+    `;
+
+    list.appendChild(div);
+  });
+}
+
+document.getElementById("addBtn").addEventListener("click", () => {
+  const input = document.getElementById("taskInput");
+  if (input.value.trim() !== "") {
+    addTask(input.value.trim());
+    input.value = "";
+  }
+});
+
+load();
+render();
+</script>
+
+</body>
+</html>
